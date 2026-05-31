@@ -1,0 +1,82 @@
+{
+  "name": "clickhouse-ide-clickbench",
+  "version": "0.1.0",
+  "description": "Minimalist desktop ClickHouse IDE for Windows.",
+  "main": "dist-electron/electron/main.js",
+  "author": "OpenAI Codex",
+  "license": "MIT",
+  "scripts": {
+    "brand:assets": "powershell -ExecutionPolicy Bypass -File .\\scripts\\generate-brand-assets.ps1",
+    "dev": "concurrently -k \"npm:dev:renderer\" \"npm:dev:main\" \"npm:dev:electron\"",
+    "dev:renderer": "node scripts/build-renderer.mjs --watch",
+    "dev:main": "tsc -p tsconfig.electron.json --watch",
+    "dev:electron": "wait-on file:dist/index.html file:dist-electron/electron/main.js && electron .",
+    "build": "npm run brand:assets && npm run build:renderer && npm run build:main",
+    "build:renderer": "node scripts/build-renderer.mjs",
+    "build:main": "tsc -p tsconfig.electron.json",
+    "preview": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win nsis portable",
+    "dist:mac": "npm run build && electron-builder --mac dmg zip",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json"
+  },
+  "dependencies": {
+    "@clickhouse/client": "^1.12.1",
+    "electron-store": "^10.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.1",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "concurrently": "^9.1.2",
+    "electron": "^36.3.2",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.8.3",
+    "vite": "^8.0.14",
+    "wait-on": "^8.0.3"
+  },
+  "build": {
+    "appId": "com.openai.clickhouseide",
+    "productName": "ClickHouse IDE",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json",
+      "buildResources/icon.ico"
+    ],
+    "win": {
+      "icon": "buildResources/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "icon": "assets/branding/icon.png",
+      "category": "public.app-category.developer-tools",
+      "artifactName": "${productName} Mac Portable ${version}.${ext}",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "nsis": {
+      "artifactName": "${productName} Setup ${version}.${ext}",
+      "shortcutName": "ClickHouse IDE",
+      "createDesktopShortcut": "always"
+    },
+    "portable": {
+      "artifactName": "${productName} Portable ${version}.${ext}"
+    },
+    "dmg": {
+      "artifactName": "${productName} Mac ${version}.${ext}"
+    }
+  }
+}
